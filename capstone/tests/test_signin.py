@@ -1,5 +1,7 @@
+import pytest
 from playwright.sync_api import Page, expect
 
+@pytest.mark.smoke
 def test_user_can_sign_in(page: Page):
     page.goto("http://localhost:8000")
     page.get_by_label("User").fill("qe.learner")

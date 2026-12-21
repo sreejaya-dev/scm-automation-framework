@@ -4,7 +4,7 @@ from pathlib import Path
 from playwright.sync_api import Page, expect
 import pytest, re
 
-PO_CSV = Path(__file__).resolve().parents[2] / "data" / "purchase_orders.csv"
+PO_CSV = Path(__file__).resolve().parents[1] / "data" / "purchase_orders.csv"
 
 
 def _load_po_rows():
@@ -16,6 +16,7 @@ def _load_po_rows():
 PO_ROWS = _load_po_rows()
 
 
+@pytest.mark.p2p
 @pytest.mark.parametrize("row", PO_ROWS, ids=[r["po"] for r in PO_ROWS])
 def test_po(signed_in, row):
     signed_in.get_by_role("link", name="Stock Overview Unrestricted").click()

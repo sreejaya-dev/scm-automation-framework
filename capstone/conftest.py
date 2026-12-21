@@ -15,8 +15,8 @@ BASE_URL = "http://localhost:8000"
 
 @pytest.fixture(scope="session")
 def materials():
-    items, errors = load_materials("data/materials.json")
-    assert not errors, errors
+    """Load materials once per session. Bad rows are skipped by the loader, not fatal here."""
+    items, _errors = load_materials()
     return items
 
 

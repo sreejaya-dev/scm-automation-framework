@@ -1,6 +1,7 @@
 from playwright.sync_api import Page, expect
 import pytest
 
+@pytest.mark.stock
 @pytest.mark.parametrize("material", ["MAT-1001", "MAT-1002", "MAT-1003"])
 def test_stock(signed_in, materials, material):
     expected = str({m.number: m for m in materials}[material].stock)

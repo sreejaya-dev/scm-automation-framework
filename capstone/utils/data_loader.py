@@ -2,7 +2,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-DEFAULT_PATH = Path(__file__).resolve().parents[2] / "data" / "materials.json"
+DEFAULT_PATH = Path(__file__).resolve().parents[1] / "data" / "materials.json"
 
 
 @dataclass(frozen=True)

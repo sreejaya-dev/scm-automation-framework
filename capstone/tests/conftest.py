@@ -1,7 +1,23 @@
+# capstone/conftest.py
+import sys
+from pathlib import Path
+
 import pytest
 from playwright.sync_api import Page
 
+# Make capstone/ importable so tests can use the utils package.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from utils.data_loader import load_materials  # noqa: E402
+
 BASE_URL = "http://localhost:8000"
+
+
+@pytest.fixture(scope="session")
+def materials():
+    items, errors = load_materials("data/materials.json")
+    assert not errors, errors
+    return items
 
 
 @pytest.fixture

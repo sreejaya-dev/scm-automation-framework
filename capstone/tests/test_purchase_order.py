@@ -1,8 +1,9 @@
 import csv
 from pathlib import Path
 
-from playwright.sync_api import Page, expect
-import pytest, re
+import pytest
+
+from pages import LaunchpadPage, PurchaseOrderPage
 
 PO_CSV = Path(__file__).resolve().parents[1] / "data" / "purchase_orders.csv"
 
@@ -18,50 +19,47 @@ PO_ROWS = _load_po_rows()
 
 @pytest.mark.p2p
 @pytest.mark.parametrize("row", PO_ROWS, ids=[r["po"] for r in PO_ROWS])
-def test_po(signed_in, row):
-    signed_in.get_by_role("link", name="Stock Overview Unrestricted").click()
-    signed_in.get_by_role("button", name="Back").click()
-    signed_in.get_by_role("link", name="Manage Purchase Orders").click()
-    signed_in.get_by_role("button", name="Create").click()
-    save = signed_in.get_by_role("button", name="Save")
+def test_created_purchase_order_is_saved_and_listed(signed_in, row):
+    launchpad = LaunchpadPage(signed_in)
+    po_page = PurchaseOrderPage(signed_in)
+
+    launchpad.open(LaunchpadPage.STOCK_OVERVIEW)
+    launchpad.back()
+    launchpad.open(LaunchpadPage.MANAGE_PURCHASE_ORDERS)
+    po_page.open_create_form()
 
     # Save stays disabled until the mandatory fields (Vendor, Material, Quantity) are filled
-    expect(save).to_be_disabled()
-    signed_in.get_by_label("Vendor").fill(row["vendor"])
-    expect(save).to_be_disabled()
-    signed_in.get_by_label("Material").fill(row["material"])
-    expect(save).to_be_disabled()
-    signed_in.get_by_label("Quantity").fill(row["qty"])
+    po_page.expect_save_disabled()
+    po_page.enter_vendor(row["vendor"])
+    po_page.expect_save_disabled()
+    po_page.enter_material(row["material"])
+    po_page.expect_save_disabled()
+    po_page.enter_quantity(row["qty"])
 
-    # The status message only appears after Save, so there is nothing to check yet
-    expect(signed_in.get_by_label("Quantity")).to_have_value(row["qty"])
-    expect(save).to_be_enabled()
-    signed_in.get_by_label("Plant").select_option(row["plant"])
+    po_page.expect_quantity(row["qty"])
+    po_page.expect_save_enabled()
+    po_page.select_plant(row["plant"])
 
-    signed_in.get_by_role("button", name="Save").click()
-    # no sleep: the assertion waits for the busy indicator to finish
-    expect(signed_in.get_by_role("status")).to_contain_text("Purchase Order 45")
-    # Read only after the expect above has waited for the PO number to appear
-    message = signed_in.get_by_role("status").inner_text()
-    po = re.search(r"45\d{8}", message).group()
-    signed_in.get_by_role("button", name="Back").click()
-    expect(signed_in.get_by_role("row").filter(has_text=po)).to_be_visible()
+    # save() waits for the PO confirmation before returning the number
+    po_number = po_page.save()
+    po_page.back_to_list()
+    po_page.expect_po_listed(po_number)
 
 
-def test_po_zero_quantity_rejected(signed_in):
-    signed_in.get_by_role("link", name="Manage Purchase Orders").click()
-    signed_in.get_by_role("button", name="Create").click()
+def test_zero_quantity_blocks_purchase_order_creation(signed_in):
+    LaunchpadPage(signed_in).open(LaunchpadPage.MANAGE_PURCHASE_ORDERS)
+    po_page = PurchaseOrderPage(signed_in)
+    po_page.open_create_form()
 
-    signed_in.get_by_label("Vendor").fill("V-200")
-    signed_in.get_by_label("Material").fill("MAT-1001")
-    signed_in.get_by_label("Quantity").fill("0")
-
-    signed_in.get_by_role("button", name="Save").click()
+    po_page.enter_vendor("V-200")
+    po_page.enter_material("MAT-1001")
+    po_page.enter_quantity("0")
+    po_page.click_save()
 
     # Field error appears under the Quantity field once Save is clicked
-    expect(signed_in.get_by_text("Enter a quantity greater than 0")).to_be_visible()
+    po_page.expect_quantity_error()
 
     # No PO is created: the form stays open and no PO number is reported
-    expect(signed_in.get_by_role("heading", name="Create Purchase Order")).to_be_visible()
-    expect(signed_in.get_by_role("status")).not_to_contain_text("Purchase Order")
+    po_page.expect_create_form_open()
+    po_page.expect_no_po_reported()
 

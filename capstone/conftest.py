@@ -8,9 +8,8 @@ from playwright.sync_api import Page
 # Make capstone/ importable so tests can use the utils package.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from pages import LoginPage  # noqa: E402
 from utils.data_loader import load_materials  # noqa: E402
-
-BASE_URL = "http://localhost:8000"
 
 
 @pytest.fixture(scope="session")
@@ -22,8 +21,5 @@ def materials():
 
 @pytest.fixture
 def signed_in(page: Page) -> Page:
-    page.goto(BASE_URL)
-    page.get_by_label("User").fill("qe.learner")
-    page.get_by_label("Password").fill("Welcome@123")
-    page.get_by_role("button", name="Sign in").click()
+    LoginPage(page).open().sign_in("qe.learner", "Welcome@123")
     return page

@@ -1,6 +1,6 @@
 import pytest
 
-from pages import LaunchpadPage, StockOverviewPage
+from pages import STOCK_OVERVIEW, LaunchpadPage, StockOverviewPage
 
 
 @pytest.mark.stock
@@ -8,7 +8,7 @@ from pages import LaunchpadPage, StockOverviewPage
 def test_unrestricted_stock_matches_material_master(signed_in, materials, material):
     expected = {m.number: m for m in materials}[material].stock
 
-    LaunchpadPage(signed_in).open(LaunchpadPage.STOCK_OVERVIEW)
+    LaunchpadPage(signed_in).open(STOCK_OVERVIEW)
     actual = StockOverviewPage(signed_in).available_stock(material)
 
     assert actual == expected

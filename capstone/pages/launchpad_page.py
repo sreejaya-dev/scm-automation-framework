@@ -1,10 +1,10 @@
 from playwright.sync_api import Page, expect
 
+STOCK_OVERVIEW = "Stock Overview Unrestricted"
+MANAGE_PURCHASE_ORDERS = "Manage Purchase Orders"
+
 
 class LaunchpadPage:
-    STOCK_OVERVIEW = "Stock Overview Unrestricted"
-    MANAGE_PURCHASE_ORDERS = "Manage Purchase Orders"
-
     def __init__(self, page: Page):
         self.page = page
         self.heading = page.get_by_role("heading", name="SCM Launchpad")
@@ -14,7 +14,7 @@ class LaunchpadPage:
         expect(self.heading).to_be_visible()
 
     def open(self, tile_name: str) -> None:
-        """Open a launchpad tile by its name, e.g. LaunchpadPage.STOCK_OVERVIEW."""
+        """Open a launchpad tile by its name, e.g. STOCK_OVERVIEW."""
         self.page.get_by_role("link", name=tile_name).click()
 
     def back(self) -> None:

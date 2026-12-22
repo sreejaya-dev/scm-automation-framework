@@ -3,9 +3,10 @@ import re
 from playwright.sync_api import Page, expect
 
 
-class PurchaseOrderPage:
-    PO_NUMBER = re.compile(r"45\d{8}")
+PO_NUMBER = re.compile(r"45\d{8}")
 
+
+class PurchaseOrderPage:
     def __init__(self, page: Page):
         self.page = page
         self.create_button = page.get_by_role("button", name="Create")
@@ -60,7 +61,7 @@ class PurchaseOrderPage:
         self.click_save()
         expect(self.status).to_contain_text("Purchase Order 45")
         # Read only after the expect has waited for the PO number to appear
-        return self.PO_NUMBER.search(self.status.inner_text()).group()
+        return PO_NUMBER.search(self.status.inner_text()).group()
 
     def back_to_list(self) -> None:
         self.back_button.click()

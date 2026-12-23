@@ -1,8 +1,23 @@
+"""The only place test data is read from.
+
+Each flow has one file: data/<flow>.json, holding a JSON object. Tests ask for a
+flow by name, e.g. load_flow("purchase_orders")["created"].
+"""
 import json
 from dataclasses import dataclass
 from pathlib import Path
 
-DEFAULT_PATH = Path(__file__).resolve().parents[1] / "data" / "materials.json"
+DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+
+
+def load_flow(flow):
+    """Return the data for one flow as a dict. A missing or malformed file raises."""
+    path = DATA_DIR / f"{flow}.json"
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    if not isinstance(data, dict):
+        raise ValueError(f"{path}: top-level JSON must be an object, got {type(data).__name__}")
+    return data
 
 
 @dataclass(frozen=True)
@@ -29,19 +44,18 @@ def _parse(index, record):
     return Material(number=record["number"], plant=record["plant"], stock=stock)
 
 
-def load_materials(path=DEFAULT_PATH):
-    """Return (materials, errors).
+def load_materials():
+    """Return (materials, errors) from the stock flow.
 
     Valid records become Material objects. Invalid records are skipped and described
-    in errors. A missing file or malformed JSON raises, because nothing can be loaded.
+    in errors.
     """
-    with open(path, encoding="utf-8") as f:
-        data = json.load(f)
-    if not isinstance(data, list):
-        raise ValueError(f"{path}: top-level JSON must be a list, got {type(data).__name__}")
+    records = load_flow("stock")["materials"]
+    if not isinstance(records, list):
+        raise ValueError(f"stock.json: 'materials' must be a list, got {type(records).__name__}")
 
     materials, errors = [], []
-    for index, record in enumerate(data):
+    for index, record in enumerate(records):
         try:
             materials.append(_parse(index, record))
         except ValueError as exc:

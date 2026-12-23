@@ -1,0 +1,11 @@
+{
+  "created": [
+    {"po": "4500000101", "vendor": "V-200", "material": "MAT-1001", "qty": "20", "plant": "1000", "status": "Open"},
+    {"po": "4500000102", "vendor": "V-210", "material": "MAT-1002", "qty": "5", "plant": "1000", "status": "Closed"},
+    {"po": "4500000103", "vendor": "V-200", "material": "MAT-1003", "qty": "40", "plant": "1000", "status": "Open"},
+    {"po": "4500000104", "vendor": "V-305", "material": "MAT-1004", "qty": "12", "plant": "1000", "status": "Open"},
+    {"po": "4500000105", "vendor": "V-210", "material": "MAT-1005", "qty": "150", "plant": "1000", "status": "Received"},
+    {"po": "4500000106", "vendor": "V-305", "material": "MAT-1001", "qty": "8", "plant": "1000", "status": "Closed"}
+  ],
+  "zero_quantity": {"vendor": "V-200", "material": "MAT-1001", "qty": "0"}
+}

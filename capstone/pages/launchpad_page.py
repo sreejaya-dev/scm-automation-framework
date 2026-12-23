@@ -2,6 +2,7 @@ from playwright.sync_api import Page, expect
 
 STOCK_OVERVIEW = "Stock Overview Unrestricted"
 MANAGE_PURCHASE_ORDERS = "Manage Purchase Orders"
+SALES_ORDER_FULFILMENT = "Sales Order Fulfilment"
 
 
 class LaunchpadPage:

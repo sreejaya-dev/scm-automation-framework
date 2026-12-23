@@ -1,0 +1,4 @@
+{
+  "order": {"customer": "C-510", "material": "MAT-1004", "qty": "10"},
+  "unavailable": {"customer": "C-511", "material": "MAT-1002", "qty": "5"}
+}
